@@ -33,7 +33,7 @@ html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 70px);scroll-behavio
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 1rem/1.7 var(--sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-a:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 
 header{display:flex;justify-content:space-between;align-items:baseline;padding:28px 0}
@@ -41,6 +41,7 @@ header{display:flex;justify-content:space-between;align-items:baseline;padding:2
 nav{display:flex;align-items:center;gap:28px;font-size:.92rem}
 nav a{color:var(--mute);transition:color .2s}
 nav a:hover{color:var(--ink)}
+.menu-button{display:none}
 .icon-button{
   width:36px;height:36px;border:1px solid var(--line);border-radius:50%;
   display:inline-flex;align-items:center;justify-content:center;
@@ -49,24 +50,25 @@ nav a:hover{color:var(--ink)}
 }
 .icon-button:hover{color:var(--ink);border-color:var(--ink)}
 .icon-button svg{width:18px;height:18px;display:block}
-.language-button{margin-left:4px}
+.nav-controls{display:flex;align-items:center;gap:12px}
 .language-button svg{width:20px;height:20px}
-.language-menu-wrapper{position:relative}
-.language-menu{
+.language-menu-wrapper,.theme-menu-wrapper{position:relative}
+.language-menu,.theme-menu{
   position:absolute;top:calc(100% + 10px);right:0;min-width:180px;
   margin:0;padding:6px;list-style:none;background:var(--bg);
   border:1px solid var(--line);border-radius:12px;
   box-shadow:0 12px 32px rgba(0,0,0,.12);z-index:20
 }
-.language-menu[hidden]{display:none}
-.language-option{
+.language-menu[hidden],.theme-menu[hidden]{display:none}
+.language-option,.theme-option{
   width:100%;border:0;border-radius:8px;background:transparent;
   color:var(--ink);font:400 .92rem/1 var(--sans);
   display:flex;align-items:center;gap:10px;padding:10px 12px;
   cursor:pointer;text-align:left
 }
-.language-option:hover,.language-option:focus-visible{background:var(--ph)}
-.language-option[aria-current="true"]{color:var(--ink);font-weight:500}
+.language-option:hover,.language-option:focus-visible,.theme-option:hover,.theme-option:focus-visible{background:var(--ph)}
+.language-option[aria-current="true"],.theme-option[aria-checked="true"]{color:var(--ink);font-weight:500}
+.theme-option[aria-checked="true"]::after{content:"✓";margin-left:auto}
 .language-option .flag{width:24px;font-size:1.25rem;line-height:1;text-align:center}
 
 .ph{background:var(--ph);position:relative;display:flex;align-items:flex-end;padding:14px;color:var(--mute);font-size:.78rem}
@@ -76,6 +78,7 @@ nav a:hover{color:var(--ink)}
 .ph span{position:relative}
 
 .hero{margin-top:8px}
+.hero img{width:100%;aspect-ratio:65/24;object-fit:cover;display:block}
 .hero .ph{aspect-ratio:16/8;min-height:260px}
 .hero h1{font:400 clamp(2.2rem,5.5vw,4rem)/1.05 var(--serif);margin:36px 0 10px;max-width:14em}
 .hero p{margin:0;color:var(--mute);max-width:36em}
@@ -95,10 +98,6 @@ h3{font:400 1.5rem/1.1 var(--serif);margin:0 0 24px;font-style:italic;color:var(
   .grid{gap:28px 12px}
   .a,.b,.g,.f{grid-column:span 12}
   .c,.d,.e{grid-column:span 12}
-  header{align-items:center}
-  .logo{font-size:1.05rem}
-  nav{gap:8px;font-size:.78rem}
-  .language-button{margin-left:0}
 }
 
 .about{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:start}
@@ -112,16 +111,107 @@ h3{font:400 1.5rem/1.1 var(--serif);margin:0 0 24px;font-style:italic;color:var(
 .contact ul a:hover{color:var(--ink)}
 
 footer{margin-top:96px;padding:24px 0 32px;border-top:1px solid var(--line);color:var(--mute);font-size:.85rem;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes fade-up{
+    from{opacity:0;transform:translateY(12px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  @keyframes menu-in{
+    from{opacity:0;transform:translateY(-8px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .hero img{animation:fade-up .65s ease-out both}
+  .hero h1,.hero h3,.hero p{animation:fade-up .6s .1s ease-out both}
+  .language-menu:not([hidden]),.theme-menu:not([hidden]){animation:menu-in .2s ease-out both}
+  .icon-button,.menu-button{transition:color .2s,border-color .2s,background .2s,transform .2s}
+  .language-option,.theme-option{transition:background .2s}
+  @media (hover:hover){
+    nav>a{position:relative}
+    nav>a::after{
+      content:"";position:absolute;left:0;right:0;bottom:-4px;height:1px;
+      background:currentColor;transform:scaleX(0);transform-origin:left;
+      transition:transform .25s ease
+    }
+    nav>a:hover::after,nav>a:focus-visible::after{transform:scaleX(1)}
+    .icon-button:hover,.menu-button:hover{transform:translateY(-2px)}
+    .grid img{transition:filter .3s ease}
+    .grid figure:hover img{filter:brightness(.92)}
+  }
+  @supports (animation-timeline:view()){
+    .grid figure,.about,.contact{
+      animation:fade-up linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 20%
+    }
+  }
+}
+@media (max-width:720px){
+  .wrap{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+  header{position:relative;align-items:center;flex-wrap:wrap;gap:12px;padding:16px 0}
+  .logo{font-size:1.35rem}
+  nav{width:100%;flex-wrap:wrap;gap:12px 20px}
+  .js .menu-button{
+    width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--ink);cursor:pointer
+  }
+  .menu-button svg{width:20px;height:20px}
+  .menu-button path{transform-origin:12px 12px}
+  .menu-line-top{transform:translateY(-5px) rotate(0deg)}
+  .menu-line-bottom{transform:translateY(5px) rotate(0deg)}
+  .menu-button[aria-expanded="true"] .menu-line-top{transform:translateY(0) rotate(45deg)}
+  .menu-button[aria-expanded="true"] .menu-line-middle{opacity:0;transform:scaleX(.3)}
+  .menu-button[aria-expanded="true"] .menu-line-bottom{transform:translateY(0) rotate(-45deg)}
+  .js nav{
+    position:absolute;top:100%;left:0;right:0;z-index:10;
+    display:flex;flex-direction:column;align-items:stretch;gap:0;
+    padding:8px 20px 16px;background:var(--bg);border:1px solid var(--line);
+    box-shadow:0 16px 32px rgba(0,0,0,.12)
+  }
+  .js nav:not(.is-open){display:none}
+  .js nav>a{display:flex;align-items:center;min-height:54px;border-bottom:1px solid var(--line);font-size:1.1rem;color:var(--ink)}
+  .js .nav-controls{padding-top:12px}
+  .js .nav-controls .icon-button{width:44px;height:44px}
+  .js .language-menu,.js .theme-menu{top:calc(100% + 6px);right:auto;left:0}
+  .language-option,.theme-option{min-height:44px}
+  .hero{margin-top:0}
+  .hero img{aspect-ratio:4/3;object-position:68% center}
+  .hero h1{font-size:clamp(2.6rem,10vw,3.8rem);margin:28px 0 8px}
+  .hero h3{margin-bottom:18px}
+  section{padding-top:72px}
+  h2{margin-bottom:24px}
+  h3{font-size:1.35rem;margin-bottom:20px}
+  .grid{grid-template-columns:1fr;gap:32px}
+  .grid figure{grid-column:auto}
+  .grid figcaption{font-size:.88rem;line-height:1.5}
+  .contact .icon-button{width:44px;height:44px}
+  footer{margin-top:72px;padding-bottom:24px;flex-direction:column;gap:4px}
+}
+@media (max-width:720px) and (prefers-reduced-motion:no-preference){
+  .js nav.is-open{animation:menu-in .25s ease-out both}
+  .menu-button path{transition:transform .25s ease,opacity .2s ease}
+  nav>a::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none;transition:none}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <a class="logo" href="#haut">Titouan Verdier</a>
-    <nav>
+    <button class="menu-button" id="menu-button" type="button" aria-label="Ouvrir le menu" aria-controls="navigation" aria-expanded="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+        <path class="menu-line-top" d="M3 12h18"></path>
+        <path class="menu-line-middle" d="M3 12h18"></path>
+        <path class="menu-line-bottom" d="M3 12h18"></path>
+      </svg>
+    </button>
+    <nav id="navigation">
       <a href="#collection" data-i18n="collection">Collection</a>
       <a href="#apropos" data-i18n="about">À propos</a>
       <a href="#contact" data-i18n="contact">Contact</a>
+      <div class="nav-controls">
       <div class="language-menu-wrapper">
         <button class="icon-button language-button" id="language-button" type="button" aria-label="Changer la langue" title="Changer la langue" aria-haspopup="menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -135,12 +225,26 @@ footer{margin-top:96px;padding:24px 0 32px;border-top:1px solid var(--line);colo
           <li role="none"><button class="language-option" type="button" role="menuitem" data-language="ko"><span class="flag" aria-hidden="true">🇰🇷</span><span>한국어</span></button></li>
         </ul>
       </div>
+      <div class="theme-menu-wrapper">
+        <button class="icon-button" id="theme-button" type="button" aria-label="Changer le thème" title="Changer le thème" aria-haspopup="menu" aria-controls="theme-menu" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" stroke="none"></path>
+          </svg>
+        </button>
+        <ul class="theme-menu" id="theme-menu" role="menu" hidden>
+          <li role="none"><button class="theme-option" type="button" role="menuitemradio" aria-checked="true" data-theme-option="system" data-i18n="themeSystem">Défaut système</button></li>
+          <li role="none"><button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-option="light" data-i18n="themeLight">Clair</button></li>
+          <li role="none"><button class="theme-option" type="button" role="menuitemradio" aria-checked="false" data-theme-option="dark" data-i18n="themeDark">Sombre</button></li>
+        </ul>
+      </div>
+      </div>
     </nav>
   </header>
 
   <main id="haut">
     <div class="hero">
-      <img src="./media/img/main.webp" style="width:100%;aspect-ratio:65/24;object-fit:cover;display:block">
+      <img src="./media/img/main.webp">
       <h1 data-i18n="photography">Photographie</h1>
       <h3>fo.to.ɡʁa.fi</h3>
       <p data-i18n="hero">Je capture la lumière à toute heure, pour garder un souvenir de ces instants.</p>
@@ -207,7 +311,9 @@ const translations = {
     photo6:"Depuis le sommet de la plus grande tour de Corée, Séoul, 2026",
     photo7:"Cascade de Cheonjeyeon, Seogwipo, 2026",
     bio:"Je m'appelle Titouan Verdier, photographe basé à Lyon. Je travaille en numérique, avec une préférence pour la lumière naturelle.",
-    rights:"Tous droits réservés", language:"Changer la langue", instagram:"Instagram"
+    rights:"Tous droits réservés", language:"Changer la langue", instagram:"Instagram",
+    openMenu:"Ouvrir le menu", closeMenu:"Fermer le menu",
+    theme:"Changer le thème", themeSystem:"Défaut système", themeLight:"Clair", themeDark:"Sombre"
   },
   en: {
     collection:"Collection", about:"About", contact:"Contact", photography:"Photography",
@@ -221,7 +327,9 @@ const translations = {
     photo6:"From the top of South Korea's tallest tower, Seoul, 2026",
     photo7:"Cheonjeyeon Waterfall, Seogwipo, 2026",
     bio:"I'm Titouan Verdier, a photographer based in Lyon. I work digitally, with a preference for natural light.",
-    rights:"All rights reserved", language:"Change language", instagram:"Instagram"
+    rights:"All rights reserved", language:"Change language", instagram:"Instagram",
+    openMenu:"Open menu", closeMenu:"Close menu",
+    theme:"Change theme", themeSystem:"System default", themeLight:"Light", themeDark:"Dark"
   },
   ko: {
     collection:"컬렉션", about:"소개", contact:"연락처", photography:"사진",
@@ -235,16 +343,51 @@ const translations = {
     photo6:"한국에서 가장 높은 타워의 정상에서, 서울, 2026",
     photo7:"천제연폭포, 서귀포, 2026",
     bio:"안녕하세요. 저는 리옹을 기반으로 활동하는 사진작가 Titouan Verdier입니다. 디지털로 작업하며 자연광을 선호합니다.",
-    rights:"모든 권리 보유", language:"언어 변경", instagram:"인스타그램"
+    rights:"모든 권리 보유", language:"언어 변경", instagram:"인스타그램",
+    openMenu:"메뉴 열기", closeMenu:"메뉴 닫기",
+    theme:"테마 변경", themeSystem:"시스템 기본값", themeLight:"라이트", themeDark:"다크"
   }
 };
 
 const languages = ["fr", "en", "ko"];
+const menuButton = document.getElementById("menu-button");
+const navigation = document.getElementById("navigation");
 const languageButton = document.getElementById("language-button");
 const languageMenu = document.getElementById("language-menu");
 const languageOptions = languageMenu.querySelectorAll("[data-language]");
+const themeButton = document.getElementById("theme-button");
+const themeMenu = document.getElementById("theme-menu");
+const themeOptions = themeMenu.querySelectorAll("[data-theme-option]");
+const themes = ["system", "light", "dark"];
 let currentLanguage = localStorage.getItem("language");
 if (!languages.includes(currentLanguage)) currentLanguage = "fr";
+let currentTheme = localStorage.getItem("theme");
+if (!themes.includes(currentTheme)) currentTheme = "system";
+
+function updateMenuLabel() {
+  const key = menuButton.getAttribute("aria-expanded") === "true" ? "closeMenu" : "openMenu";
+  menuButton.setAttribute("aria-label", translations[currentLanguage][key]);
+}
+
+function closeNavigation() {
+  navigation.classList.remove("is-open");
+  menuButton.setAttribute("aria-expanded", "false");
+  languageMenu.hidden = true;
+  languageButton.setAttribute("aria-expanded", "false");
+  themeMenu.hidden = true;
+  themeButton.setAttribute("aria-expanded", "false");
+  updateMenuLabel();
+}
+
+function applyTheme(theme) {
+  currentTheme = theme;
+  if (theme === "system") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", theme);
+  themeOptions.forEach(option => {
+    option.setAttribute("aria-checked", String(option.dataset.themeOption === theme));
+  });
+  localStorage.setItem("theme", theme);
+}
 
 function applyLanguage(language) {
   currentLanguage = language;
@@ -264,6 +407,9 @@ function applyLanguage(language) {
   });
   languageButton.setAttribute("aria-label", translations[language].language);
   languageButton.setAttribute("title", translations[language].language);
+  themeButton.setAttribute("aria-label", translations[language].theme);
+  themeButton.setAttribute("title", translations[language].theme);
+  updateMenuLabel();
   languageOptions.forEach(option => {
     const isActive = option.dataset.language === language;
     if (isActive) option.setAttribute("aria-current", "true");
@@ -272,8 +418,29 @@ function applyLanguage(language) {
   localStorage.setItem("language", language);
 }
 
+menuButton.addEventListener("click", () => {
+  const willOpen = menuButton.getAttribute("aria-expanded") !== "true";
+  if (willOpen) {
+    navigation.classList.add("is-open");
+    menuButton.setAttribute("aria-expanded", "true");
+    updateMenuLabel();
+  } else {
+    closeNavigation();
+  }
+});
+
+navigation.querySelectorAll('a[href^="#"]').forEach(link => {
+  link.addEventListener("click", closeNavigation);
+});
+document.querySelector(".logo").addEventListener("click", closeNavigation);
+
+const mobileNavigation = window.matchMedia("(max-width: 720px)");
+mobileNavigation.addEventListener("change", closeNavigation);
+
 languageButton.addEventListener("click", () => {
   const willOpen = languageMenu.hidden;
+  themeMenu.hidden = true;
+  themeButton.setAttribute("aria-expanded", "false");
   languageMenu.hidden = !willOpen;
   languageButton.setAttribute("aria-expanded", String(willOpen));
   if (willOpen) languageMenu.querySelector(`[data-language="${currentLanguage}"]`).focus();
@@ -288,21 +455,67 @@ languageOptions.forEach(option => {
   });
 });
 
+themeButton.addEventListener("click", () => {
+  const willOpen = themeMenu.hidden;
+  languageMenu.hidden = true;
+  languageButton.setAttribute("aria-expanded", "false");
+  themeMenu.hidden = !willOpen;
+  themeButton.setAttribute("aria-expanded", String(willOpen));
+  if (willOpen) themeMenu.querySelector(`[data-theme-option="${currentTheme}"]`).focus();
+});
+
+themeOptions.forEach(option => {
+  option.addEventListener("click", () => {
+    applyTheme(option.dataset.themeOption);
+    themeMenu.hidden = true;
+    themeButton.setAttribute("aria-expanded", "false");
+    themeButton.focus();
+  });
+});
+
+themeMenu.addEventListener("keydown", event => {
+  const options = Array.from(themeOptions);
+  const index = options.indexOf(document.activeElement);
+  let nextIndex;
+  if (event.key === "ArrowDown") nextIndex = (index + 1) % options.length;
+  else if (event.key === "ArrowUp") nextIndex = (index + options.length - 1) % options.length;
+  else if (event.key === "Home") nextIndex = 0;
+  else if (event.key === "End") nextIndex = options.length - 1;
+  else return;
+  event.preventDefault();
+  options[nextIndex].focus();
+});
+
 document.addEventListener("click", event => {
   if (!event.target.closest(".language-menu-wrapper")) {
     languageMenu.hidden = true;
     languageButton.setAttribute("aria-expanded", "false");
   }
+  if (!event.target.closest(".theme-menu-wrapper")) {
+    themeMenu.hidden = true;
+    themeButton.setAttribute("aria-expanded", "false");
+  }
+  if (mobileNavigation.matches && !event.target.closest("header")) closeNavigation();
 });
 
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !languageMenu.hidden) {
+  if (event.key !== "Escape") return;
+  if (!themeMenu.hidden) {
+    themeMenu.hidden = true;
+    themeButton.setAttribute("aria-expanded", "false");
+    themeButton.focus();
+  } else if (!languageMenu.hidden) {
     languageMenu.hidden = true;
     languageButton.setAttribute("aria-expanded", "false");
     languageButton.focus();
+  } else if (mobileNavigation.matches && menuButton.getAttribute("aria-expanded") === "true") {
+    closeNavigation();
+    menuButton.focus();
   }
 });
 
+document.documentElement.classList.add("js");
+applyTheme(currentTheme);
 applyLanguage(currentLanguage);
 </script>
 </body>
